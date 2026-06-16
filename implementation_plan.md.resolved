@@ -1,0 +1,41 @@
+# ML Prediction Dashboard UI Plan
+
+The goal is to build a sleek, presentation-ready dashboard for the existing Flask application. The dashboard will use deep blue/teal tones, glassmorphism, and responsive design natively styled with Vanilla CSS to ensure maximum performance and flexibility.
+
+## Proposed Changes
+
+### Frontend Assets
+#### [NEW] `static/css/styles.css`
+Contains all utility classes and component scopes for the UI. Focuses on:
+- CSS Variables for the teal/blue gradient palette.
+- Mixins/classes for glassmorphism panels.
+- Responsive grids and flex layouts.
+- Micro-interaction animations for buttons and cards.
+
+#### [NEW] `static/js/main.js`
+Handles DOM logic, API calls, and chart initializations.
+- Fetches data from existing Flask endpoints (`/api/metrics`, `/api/forecast`, etc.).
+- Initializes and updates instances of **Chart.js**.
+- Navigation logic to switch between sections (Overview, Visualizations, etc.).
+
+### HTML Templates
+#### [MODIFY] [templates/index.html](file:///c:/Users/aashw/Desktop/water_demand_lstm_flask/templates/index.html)
+Replace the existing basic template with a full single-page application structure.
+- **Sidebar**: Navigate between different views.
+- **Header**: Project Title and Quick Actions.
+- **Dashboard Grid**: Top-level KPI cards (Accuracy, MAE, RMSE, Latest Prediction).
+- **Charts Container**: Responsive layout for Line, Bar, Pie, and Area charts using `<canvas>` tags for Chart.js.
+- **Prediction Section**: Input group to trigger varying forecast horizons.
+
+## Verification Plan
+
+### Automated Tests
+1. Run `python app.py` locally and verify the Flask development server starts without errors.
+2. Use browser tools (or manual inspection via the browser subagent) to check that all API fetch requests return HTTP 200 and valid JSON.
+
+### Manual Verification
+1. Open the dashboard in locally run browser instance (`127.0.0.1:5000`).
+2. Verify all 4 KPI cards populate with backend data.
+3. Interact with main Line Chart to ensure hover tooltips work.
+4. Input a number of days in the Prediction section, submit, and observe the charts dynamically update.
+5. Check responsiveness on scaled window sizes.

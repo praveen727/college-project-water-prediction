@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Model Insights Report</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+body {
+    font-family: Arial, sans-serif;
+    margin: 30px;
+}
+
+.card {
+    display: inline-block;
+    padding: 20px;
+    margin: 10px;
+    border-radius: 10px;
+    background: #f4f6f8;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+}
+
+.formula-box {
+    background: #eef3ff;
+    padding: 15px;
+    border-left: 5px solid #4a6cf7;
+    margin-top: 15px;
+}
+
+.chart-container {
+    margin-top: 30px;
+}
+</style>
+
+</head>
+
+<body>
+
+<h2>Water Demand Model Insights</h2>
+
+<!-- Metrics -->
+<div id="metrics"></div>
+
+<!-- Formula -->
+<div class="formula-box">
+<h3>Accuracy Calculation</h3>
+
+<p>
+Accuracy = (1 − (RMSE / Mean Actual Water Usage)) × 100
+</p>
+
+<p>
+This converts prediction error into percentage reliability,
+helping interpret how well the model forecasts water demand.
+</p>
+</div>
+
+<!-- Forecast Chart -->
+<div class="chart-container">
+<h3>Future Water Demand Forecast</h3>
+<canvas id="chart"></canvas>
+</div>
+
+<script>
+
+let chart;
+
+async function loadMetrics() {
+    const res = await fetch("/api/metrics");
+    const m = await res.json();
+
+    document.getElementById("metrics").innerHTML = `
+        <div class="card"><h3>Accuracy</h3>${m.accuracy}%</div>
+        <div class="card"><h3>RMSE</h3>${m.rmse}</div>
+        <div class="card"><h3>MAE</h3>${m.mae}</div>
+    `;
+}
+
+async function loadForecast() {
+    const res = await fetch("/api/forecast?days=30");
+    const data = await res.json();
+
+    chart = new Chart(document.getElementById("chart"), {
+        type: "line",
+        data: {
+            labels: data.map((_, i) => "Day " + (i + 1)),
+            datasets: [{
+                label: "Forecasted Water Demand (Liters)",
+                data: data,
+                tension: 0.3
+            }]
+        }
+    });
+}
+
+loadMetrics();
+loadForecast();
+
+</script>
+
+<br>
+<a href="/">⬅ Back to Dashboard</a>
+
+</body>
+</html>

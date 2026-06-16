@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Water Demand Prediction Dashboard</title>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.0.0"></script>
+    
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="/static/css/styles.css">
+</head>
+<body>
+
+    <div class="dashboard-container">
+        
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="brand">
+                <h2><i class="fa-solid fa-droplet" style="color: #00d2ff; margin-right: 8px;"></i>AquaPredict</h2>
+                <p>Demand Forecasting ML</p>
+            </div>
+            
+            <ul class="nav-menu">
+                <li class="nav-item">
+                    <a href="#" class="nav-link active" data-target="overview">
+                        <i class="fa-solid fa-house nav-icon"></i> Overview
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="#" class="nav-link" data-target="visualization">
+                        <i class="fa-solid fa-chart-line nav-icon"></i> Data Visualization
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="#" class="nav-link" data-target="prediction">
+                        <i class="fa-solid fa-wand-magic-sparkles nav-icon"></i> Prediction Lab
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="#" class="nav-link" data-target="performance">
+                        <i class="fa-solid fa-gauge-high nav-icon"></i> Model Performance
+                    </a>
+                </li>
+            </ul>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            
+            <!-- Top Header -->
+            <header class="top-header">
+                <div class="page-title">
+                    <h1 id="header-title">Overview</h1>
+                    <p id="header-subtitle">Real-time water demand analytics and forecasting</p>
+                </div>
+                <div class="user-actions">
+                    <div class="glass" style="padding: 8px 16px; border-radius: 20px; font-size: 0.9rem; display: flex; align-items: center; gap: 8px;">
+                        <span style="display:inline-block; width:8px; height:8px; background:#4ade80; border-radius:50%;"></span>
+                        LSTM Model Active
+                    </div>
+                </div>
+            </header>
+
+            <div class="content-area">
+                
+                <!-- SECTION: Overview -->
+                <section id="overview" class="section active-section">
+                    
+                    <!-- KPI Cards -->
+                    <div class="kpi-grid">
+                        <div class="kpi-card glass">
+                            <i class="fa-solid fa-bullseye kpi-icon"></i>
+                            <div class="kpi-title">
+                                <span>Model Accuracy</span>
+                                <i class="fa-solid fa-circle-info" title="Based on 30-day trailing window"></i>
+                            </div>
+                            <div class="kpi-value" id="kpi-accuracy">--%</div>
+                            <div class="kpi-trend trend-up">
+                                <i class="fa-solid fa-arrow-trend-up"></i> <span>Optimal</span>
+                            </div>
+                        </div>
+
+                        <div class="kpi-card glass">
+                            <i class="fa-solid fa-scale-unbalanced kpi-icon"></i>
+                            <div class="kpi-title">
+                                <span>MAE (Liters)</span>
+                                <i class="fa-solid fa-circle-info" title="Mean Absolute Error"></i>
+                            </div>
+                            <div class="kpi-value" id="kpi-mae">--</div>
+                            <div class="kpi-trend">
+                                <span>Average discrepancy</span>
+                            </div>
+                        </div>
+
+                        <div class="kpi-card glass">
+                            <i class="fa-solid fa-chart-area kpi-icon"></i>
+                            <div class="kpi-title">
+                                <span>RMSE (Liters)</span>
+                                <i class="fa-solid fa-circle-info" title="Root Mean Squared Error"></i>
+                            </div>
+                            <div class="kpi-value" id="kpi-rmse">--</div>
+                            <div class="kpi-trend">
+                                <span>Error strictness</span>
+                            </div>
+                        </div>
+
+                        <div class="kpi-card glass">
+                            <i class="fa-solid fa-droplet kpi-icon"></i>
+                            <div class="kpi-title">
+                                <span>Next Day Forecast</span>
+                            </div>
+                            <div class="kpi-value" id="kpi-latest-pred" style="color: var(--accent-teal);">-- L</div>
+                            <div class="kpi-trend trend-up">
+                                <span>Predicted Volume</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Main Chart Row -->
+                    <div class="charts-grid">
+                        <div class="chart-card glass" style="grid-column: span 2;">
+                            <div class="chart-header">
+                                <span class="chart-title">Demand Forecast vs Actual (Last 30 Days + 7 Day Forecast)</span>
+                                <div class="chart-actions">
+                                    <button onclick="refreshOverviewChart()"><i class="fa-solid fa-rotate-right"></i> Refresh</button>
+                                </div>
+                            </div>
+                            <div class="chart-container">
+                                <canvas id="overviewLineChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- SECTION: Data Visualization -->
+                <section id="visualization" class="section">
+                    <div class="section-header">
+                        <h2>Historical Data Analytics</h2>
+                        <p style="color: var(--text-secondary);">Explore past water consumption trends and patterns.</p>
+                    </div>
+
+                    <div class="charts-grid">
+                        <!-- Bar Chart -->
+                        <div class="chart-card glass">
+                            <div class="chart-header">
+                                <span class="chart-title">Monthly Consumption Trends</span>
+                                <div class="chart-actions">
+                                    <select id="monthly-range" onchange="updateMonthlyChart()">
+                                        <option value="6">Last 6 Months</option>
+                                        <option value="12" selected>Last 12 Months</option>
+                                        <option value="24">Last 24 Months</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="chart-container">
+                                <canvas id="monthlyBarChart"></canvas>
+                            </div>
+                        </div>
+
+                        <!-- Pie Chart (Simulated distribution) -->
+                        <div class="chart-card glass">
+                            <div class="chart-header">
+                                <span class="chart-title">Usage Distribution (Estimate)</span>
+                            </div>
+                            <div class="chart-container">
+                                <canvas id="usagePieChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="charts-grid">
+                        <!-- Area Chart -->
+                        <div class="chart-card glass" style="grid-column: span 2;">
+                            <div class="chart-header">
+                                <span class="chart-title">Specific Month Analysis</span>
+                                <div class="chart-actions">
+                                    <select id="specific-month" onchange="updateSpecificMonthChart()"></select>
+                                </div>
+                            </div>
+                            <div class="chart-container">
+                                <canvas id="specificMonthAreaChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- SECTION: Prediction Lab -->
+                <section id="prediction" class="section">
+                    <div class="section-header">
+                        <h2>Predictive Analytics Lab</h2>
+                        <p style="color: var(--text-secondary);">Generate future water demand forecasts dynamically using the LSTM model.</p>
+                    </div>
+
+                    <div class="controls-panel glass" style="padding: 24px; margin-bottom: 24px;">
+                        <div class="control-group">
+                            <div class="input-wrapper">
+                                <label for="forecast-days">Forecast Horizon (Days):</label>
+                                <input type="number" id="forecast-days" value="14" min="1" max="90">
+                            </div>
+                            <button class="btn-primary" id="btn-predict" onclick="runPrediction()">
+                                <i class="fa-solid fa-bolt"></i> Generate Forecast
+                                <div class="loader" id="predict-loader"></div>
+                            </button>
+                        </div>
+                        
+                        <div class="prediction-result" id="prediction-result-panel">
+                            <div>
+                                <h3 style="color: var(--text-secondary); font-weight: 500;">Total Projected Demand</h3>
+                                <div class="pred-val" id="total-projected">-- L</div>
+                                <p style="color: #8b949e; font-size: 0.9rem;" id="avg-projected">Average: -- L/day</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="chart-card glass">
+                        <div class="chart-header">
+                            <span class="chart-title" id="pred-chart-title">Forecast Visualization</span>
+                        </div>
+                        <div class="chart-container" style="min-height: 400px;">
+                            <canvas id="predictionChart"></canvas>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- SECTION: Model Performance -->
+                <section id="performance" class="section">
+                    <div class="section-header">
+                        <h2>Model Performance & Metrics</h2>
+                        <p style="color: var(--text-secondary);">Long Short-Term Memory (LSTM) network evaluation metrics.</p>
+                    </div>
+
+                    <div class="kpi-grid">
+                        <div class="kpi-card glass" style="background: rgba(0, 210, 255, 0.05); border-color: rgba(0, 210, 255, 0.2);">
+                            <h3 style="margin-bottom: 15px; color: var(--accent-teal);">Model Architecture</h3>
+                            <ul style="list-style-type: none; gap: 10px; display: flex; flex-direction: column; color: var(--text-secondary);">
+                                <li><i class="fa-solid fa-microchip" style="width: 20px;"></i> Type: Deep Learning LSTM</li>
+                                <li><i class="fa-solid fa-layer-group" style="width: 20px;"></i> Window Size: 30 days</li>
+                                <li><i class="fa-solid fa-compress" style="width: 20px;"></i> Scaler: MinMaxScaler</li>
+                                <li><i class="fa-solid fa-code" style="width: 20px;"></i> Backend: TensorFlow/Keras</li>
+                            </ul>
+                        </div>
+                        
+                        <div class="kpi-card glass" style="grid-column: span 2;">
+                            <h3 style="margin-bottom: 15px;">Error Optimization Analysis</h3>
+                            <p style="color: var(--text-secondary); line-height: 1.6;">
+                                The model calculates Accuracy using the custom strictness formula: <br>
+                                <code style="background: rgba(0,0,0,0.3); padding: 4px 8px; border-radius: 4px; color: #4ade80; display: inline-block; margin: 10px 0;">Accuracy = max(0, (1 - (RMSE / Mean Actual)) * 100)</code>
+                                <br>
+                                This guarantees that variance and outliers (RMSE) heavily penalize the score, ensuring that an accuracy above 80% represents highly reliable predictive power.
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Additional visual block for performance -->
+                    <div class="chart-card glass">
+                        <div class="chart-header">
+                            <span class="chart-title">Actual vs Predicted (Last 30 Days Fit)</span>
+                        </div>
+                        <div class="chart-container">
+                            <canvas id="performanceFitChart"></canvas>
+                        </div>
+                    </div>
+                </section>
+
+            </div>
+        </main>
+    </div>
+
+    <!-- Main JS logic -->
+    <script src="/static/js/main.js"></script>
+</body>
+</html>

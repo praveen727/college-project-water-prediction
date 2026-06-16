@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Adaptive Water Demand Dashboard</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+body {
+    font-family: Arial, sans-serif;
+    margin: 30px;
+}
+
+.controls {
+    background: #f5f7fa;
+    padding: 20px;
+    border-radius: 10px;
+    margin-bottom: 20px;
+}
+
+.section {
+    margin-top: 15px;
+}
+
+.card {
+    display: inline-block;
+    padding: 12px;
+    margin: 8px;
+    background: #eef3ff;
+    border-radius: 8px;
+}
+
+button {
+    margin-left: 5px;
+}
+
+canvas {
+    margin-top: 25px;
+}
+</style>
+</head>
+
+<body>
+
+<h2>Adaptive Water Demand Analytics Dashboard</h2>
+
+<div class="controls">
+
+<!-- Monthly Summary -->
+<div class="section">
+<label>Months to view summary:</label>
+<input type="number" id="monthsInput" value="6">
+<button onclick="loadMonthly()">Show Monthly</button>
+</div>
+
+<!-- Forecast -->
+<div class="section">
+<label>Forecast days:</label>
+<input type="number" id="daysInput" value="7">
+<button onclick="loadForecast()">Run Forecast</button>
+</div>
+
+<!-- View specific month -->
+<div class="section">
+<label>Select Month:</label>
+<select id="monthSelect"></select>
+<button onclick="loadSelectedMonth()">View Month</button>
+</div>
+
+<!-- Compare months -->
+<div class="section">
+<label>Compare:</label>
+<select id="compare1"></select>
+<select id="compare2"></select>
+<button onclick="compareMonths()">Compare Months</button>
+</div>
+
+<!-- Other analytics -->
+<div class="section">
+<button onclick="loadTrend()">Trend</button>
+<button onclick="loadDistribution()">Distribution</button>
+<button onclick="loadMetrics()">Metrics</button>
+</div>
+
+</div>
+
+<!-- Metrics -->
+<div id="metrics"></div>
+
+<!-- Chart -->
+<canvas id="chart"></canvas>
+
+<script src="/static/chart.js"></script>
+
+<script>
+async function populateMonths() {
+    const res = await fetch("/api/past_monthly?months=24");
+    const data = await res.json();
+
+    const select = document.getElementById("monthSelect");
+    const c1 = document.getElementById("compare1");
+    const c2 = document.getElementById("compare2");
+
+    data.labels.forEach(m => {
+        select.innerHTML += `<option value="${m}">${m}</option>`;
+        c1.innerHTML += `<option value="${m}">${m}</option>`;
+        c2.innerHTML += `<option value="${m}">${m}</option>`;
+    });
+}
+
+populateMonths();
+</script>
+
+</body>
+</html>
